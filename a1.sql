@@ -1,32 +1,86 @@
-CREATE TABLE book(
-BOOK_ID INTEGER PRIMARY KEY,
-TITLE TEXT NOT NULL,
-GENRE TEXT NOT NULL,
-RATING REAL NOT NULL,
-PAGES INTEGER NOT NULL,
-PUB_YEARS INTEGER NOT NULL
+-- ============================================================
+-- SQL Sorting & Filtering
+-- Activity: Community Centre Activity Explorer
+-- ============================================================
+
+-- ---- PART 1: Build and Explore the Table ----
+
+CREATE TABLE IF NOT EXISTS community_activity (
+    activity_id     INTEGER PRIMARY KEY,
+    activity_name   TEXT    NOT NULL,
+    activity_type   TEXT    NOT NULL,
+    day             TEXT    NOT NULL,
+    participants    INTEGER NOT NULL,
+    duration_mins   INTEGER NOT NULL
 );
-INSERT INTO book VALUES(1,'dragon quest','fantasy',9.2,312,2021);
-INSERT INTO book VALUES(2,'code wizards','sci-fi',8.5,280,2020);
-INSERT INTO book VALUES(3,'ocean deep','adventure',7.8,195,2022);
-INSERT INTO book VALUES(4,'star rangers','sci-fi',9.5,340,2019);
-INSERT INTO book VALUES(5,'forest secrets','fantasy',8.1,228,2023);
-INSERT INTO book VALUES(6,'robot city','sci-fi',7.2,260,2021);
-INSERT INTO book VALUES(7,'time jumpers','adventure',8.9,175,2022);
-INSERT INTO book VALUES(3,'magic academy','fantasy',9.5,359,2024);
-SELECT * FROM book;
 
-SELECT title,rating FROM book ORDER BY rating ASC;
-SELECT title,rating FROM book ORDER BY rating DESC;
-SELECT title,genre,rating FROM book ORDER BY genre ASC,rating DESC;
-SELECT title,rating FROM book ORDER BY rating DESC LIMIT 3;
-SELECT title,pub_years FROM book ORDER BY pub_year ASC LIMIT 5;
+INSERT INTO community_activity VALUES (1, 'Yoga Class',        'Wellness', 'Monday',    18, 60);
+INSERT INTO community_activity VALUES (2, 'Art Workshop',      'Creative', 'Tuesday',   12, 90);
+INSERT INTO community_activity VALUES (3, 'Chess Club',        'Games',    'Wednesday', 16, 75);
+INSERT INTO community_activity VALUES (4, 'Dance Practice',    'Wellness', 'Thursday',  20, 60);
+INSERT INTO community_activity VALUES (5, 'Coding Club',       'Learning', 'Friday',    14, 90);
+INSERT INTO community_activity VALUES (6, 'Book Circle',       'Learning', 'Saturday',  10, 60);
+INSERT INTO community_activity VALUES (7, 'Painting Club',     'Creative', 'Saturday',  15, 75);
+INSERT INTO community_activity VALUES (8, 'Football Practice', 'Sports',   'Sunday',    22, 90);
+INSERT INTO community_activity VALUES (9, 'Meditation Hour',   'Wellness', 'Sunday',    13, 45);
 
-SELECT genre,COUNT(*)AS book_count FROM book GROUP by genre;
-SELECT genre,SUM(pages)AS total_pages,AVG(rating)AS avg_rating FROM book;
-GROUP by genre;
+SELECT * FROM community_activity;
 
-SELECT genre,COUNT(*)AS book_count FROM book GROUP by genre
-HAVING COUNT(*)>2;
-SELECT genre,AVG(rating)AS avg_rating FROM book GROUP by genre
-HAVING AVG(rating)>==8.5;
+-- ---- PART 2: ORDER BY ----
+
+-- Sort all activities by participants, lowest first
+SELECT activity_name, participants
+FROM community_activity
+ORDER BY participants ASC;
+
+-- Sort all activities by participants, highest first
+SELECT activity_name, participants
+FROM community_activity
+ORDER BY participants DESC;
+
+-- Sort by activity type A-Z, then highest participants first
+SELECT activity_name, activity_type, participants
+FROM community_activity
+ORDER BY activity_type ASC, participants DESC;
+
+-- ---- PART 3: LIMIT ----
+
+-- Top 3 activities with the most participants
+SELECT activity_name, participants
+FROM community_activity
+ORDER BY participants DESC
+LIMIT 3;
+
+-- 5 shortest activities by duration
+SELECT activity_name, duration_mins
+FROM community_activity
+ORDER BY duration_mins ASC
+LIMIT 5;
+
+-- ---- PART 4: GROUP BY ----
+
+-- How many activities are in each activity type?
+SELECT activity_type, COUNT(*) AS activity_count
+FROM community_activity
+GROUP BY activity_type;
+
+-- Total participants and average duration per activity type
+SELECT activity_type,
+       SUM(participants) AS total_participants,
+       AVG(duration_mins) AS average_duration_mins
+FROM community_activity
+GROUP BY activity_type;
+
+-- ---- PART 5: HAVING ----
+
+-- Activity types with more than 2 activities
+SELECT activity_type, COUNT(*) AS activity_count
+FROM community_activity
+GROUP BY activity_type
+HAVING COUNT(*) > 2;
+
+-- Activity types with an average of at least 15 participants
+SELECT activity_type, AVG(participants) AS average_participants
+FROM community_activity
+GROUP BY activity_type
+HAVING AVG(participants) >= 15;
