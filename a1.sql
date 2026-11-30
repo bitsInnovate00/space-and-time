@@ -1,86 +1,76 @@
 -- ============================================================
--- SQL Sorting & Filtering
--- Activity: Community Centre Activity Explorer
+-- SQL Aggregate Functions
+-- Activity: Marine Life Observation Explorer
 -- ============================================================
 
 -- ---- PART 1: Build and Explore the Table ----
 
-CREATE TABLE IF NOT EXISTS community_activity (
-    activity_id     INTEGER PRIMARY KEY,
-    activity_name   TEXT    NOT NULL,
-    activity_type   TEXT    NOT NULL,
-    day             TEXT    NOT NULL,
-    participants    INTEGER NOT NULL,
-    duration_mins   INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS marine_observation (
+    observation_id       INTEGER PRIMARY KEY,
+    animal_name          TEXT    NOT NULL,
+    animal_group         TEXT    NOT NULL,
+    habitat              TEXT    NOT NULL,
+    depth_m              INTEGER NOT NULL,
+    estimated_weight_kg  REAL    NOT NULL
 );
 
-INSERT INTO community_activity VALUES (1, 'Yoga Class',        'Wellness', 'Monday',    18, 60);
-INSERT INTO community_activity VALUES (2, 'Art Workshop',      'Creative', 'Tuesday',   12, 90);
-INSERT INTO community_activity VALUES (3, 'Chess Club',        'Games',    'Wednesday', 16, 75);
-INSERT INTO community_activity VALUES (4, 'Dance Practice',    'Wellness', 'Thursday',  20, 60);
-INSERT INTO community_activity VALUES (5, 'Coding Club',       'Learning', 'Friday',    14, 90);
-INSERT INTO community_activity VALUES (6, 'Book Circle',       'Learning', 'Saturday',  10, 60);
-INSERT INTO community_activity VALUES (7, 'Painting Club',     'Creative', 'Saturday',  15, 75);
-INSERT INTO community_activity VALUES (8, 'Football Practice', 'Sports',   'Sunday',    22, 90);
-INSERT INTO community_activity VALUES (9, 'Meditation Hour',   'Wellness', 'Sunday',    13, 45);
+INSERT INTO marine_observation VALUES
+(1, 'Blue Whale',        'Mammal',     'Open Ocean', 30, 120000.0);
+INSERT INTO marine_observation VALUES
+(2, 'Bottlenose Dolphin','Mammal',     'Open Ocean', 15,    250.0);
+INSERT INTO marine_observation VALUES
+(3, 'Green Sea Turtle',  'Reptile',    'Coral Reef', 10,    160.0);
+INSERT INTO marine_observation VALUES
+(4, 'Clownfish',         'Fish',       'Coral Reef',  5,      0.3);
+INSERT INTO marine_observation VALUES
+(5, 'Hammerhead Shark',  'Fish',       'Open Ocean', 70,    230.0);
+INSERT INTO marine_observation VALUES
+(6, 'Giant Octopus',     'Mollusc',    'Seabed',     40,     25.0);
+INSERT INTO marine_observation VALUES
+(7, 'Manta Ray',         'Fish',       'Open Ocean', 25,   1350.0);
+INSERT INTO marine_observation VALUES
+(8, 'Starfish',          'Echinoderm', 'Seabed',     20,      0.5);
 
-SELECT * FROM community_activity;
+SELECT * FROM marine_observation;
 
--- ---- PART 2: ORDER BY ----
+-- ---- PART 2: SELECT DISTINCT ----
 
--- Sort all activities by participants, lowest first
-SELECT activity_name, participants
-FROM community_activity
-ORDER BY participants ASC;
+-- All animal groups, including duplicates
+SELECT animal_group FROM marine_observation;
 
--- Sort all activities by participants, highest first
-SELECT activity_name, participants
-FROM community_activity
-ORDER BY participants DESC;
+-- Only unique animal groups
+SELECT DISTINCT animal_group FROM marine_observation;
 
--- Sort by activity type A-Z, then highest participants first
-SELECT activity_name, activity_type, participants
-FROM community_activity
-ORDER BY activity_type ASC, participants DESC;
+-- Count the unique animal groups
+SELECT COUNT(DISTINCT animal_group) AS unique_animal_groups
+FROM marine_observation;
 
--- ---- PART 3: LIMIT ----
+-- ---- PART 3: COUNT ----
 
--- Top 3 activities with the most participants
-SELECT activity_name, participants
-FROM community_activity
-ORDER BY participants DESC
-LIMIT 3;
+-- Total number of marine observations
+SELECT COUNT(observation_id) AS total_observations
+FROM marine_observation;
 
--- 5 shortest activities by duration
-SELECT activity_name, duration_mins
-FROM community_activity
-ORDER BY duration_mins ASC
-LIMIT 5;
+-- Count observations made in the Open Ocean
+SELECT COUNT(observation_id) AS open_ocean_observations
+FROM marine_observation
+WHERE habitat = 'Open Ocean';
 
--- ---- PART 4: GROUP BY ----
+-- ---- PART 4: SUM and AVG ----
 
--- How many activities are in each activity type?
-SELECT activity_type, COUNT(*) AS activity_count
-FROM community_activity
-GROUP BY activity_type;
+-- Total estimated weight of all observed animals
+SELECT SUM(estimated_weight_kg) AS total_estimated_weight_kg
+FROM marine_observation;
 
--- Total participants and average duration per activity type
-SELECT activity_type,
-       SUM(participants) AS total_participants,
-       AVG(duration_mins) AS average_duration_mins
-FROM community_activity
-GROUP BY activity_type;
+-- Average depth of all observations
+SELECT AVG(depth_m) AS average_observation_depth_m
+FROM marine_observation;
 
--- ---- PART 5: HAVING ----
+-- ---- PART 5: Combining Aggregate Functions ----
 
--- Activity types with more than 2 activities
-SELECT activity_type, COUNT(*) AS activity_count
-FROM community_activity
-GROUP BY activity_type
-HAVING COUNT(*) > 2;
-
--- Activity types with an average of at least 15 participants
-SELECT activity_type, AVG(participants) AS average_participants
-FROM community_activity
-GROUP BY activity_type
-HAVING AVG(participants) >= 15;
+SELECT
+    COUNT(observation_id)        AS total_observations,
+    COUNT(DISTINCT animal_group) AS unique_animal_groups,
+    SUM(estimated_weight_kg)     AS total_estimated_weight_kg,
+    AVG(depth_m)                 AS average_observation_depth_m
+FROM marine_observation;
