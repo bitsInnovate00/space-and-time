@@ -1,31 +1,28 @@
-CREATE TABLE salesman1(
-ID INTEGER PRIMARY KEY,
-NAME TEXT,
-CITY TEXT
-COMMISION TEXT
-SALARY TEXT
-);
-INSERT INTO salesman1(Salesman_id,NAME,COMMISION,CITY,SALARY) VALUES
-('1001','smith','london',0.15,8,000),
-('1002','jhons','paris',0.11,10,000),
-('1003','blake','paris',0.13,12,000),
-('1004','clarke','london',0.14,5,000),
-('1005','adams','athens',0.12,10,000);
-SELECT * FROM salesman1;
-
-CREATE TABLE IF NOT EXISTS orders(
-ord_no TEXT PRIMARY KEY,
-purch_amt REAL,
-ord_dare TEXT,
+CREATE TABLE IF NOT EXISTS customer whoose name start with a (
 customer_id TEXT,
-salseman_id TEXT
+customer_name TEXT PRIMARY KEY,
+city TEXT,
+grade TEXT,
+salesman_id TEXT
 );
-INSERT INTO orders(ord_no,purch_amt,ord_dare,customer_id,salseman_id) VALUES
-('1331',130.4,'2012-10-05','3002',5006),
-('1332',34.7,'2012-9-10','3004'5008),
-('1333',89.6,'2012-10-05','3008'5004),
-('1334','67.1,'2012-8-17','3006'5003),
-('1335',122.9,'2012-9-10''3005'5002);
-SELECT * FROM salesman;
-SELECT name,commision
-FROM salseman;
+INSERT INTO customer(customer_id,name,city,grade,salseman_id) VALUES
+('1001','aabel','india','100','5006'),
+('1002','aiden','canada','200','5003'),
+('1003','alfred','pakistan','500','5001'),
+('1004','aditya','new york','300','5004'),
+('1005','aayush','athens','400','5002');
+
+CREATE TABLE IF NOT EXISTS products(
+product_no TEXT PRIMARY KEY,
+purchase_amount TEXT,
+product_date TEXT,
+customer_id TEXT,
+salesman_id TEXT,
+countries_products are exported
+);
+INSERT INTO customer(product_no,purchase_amount,productr_date,customer_id,salseman_id,countries_products are exported) VALUES
+('10091','150.89','2012-10-4','3100','5006','england'),
+('10092','66.8','2012-11-8','3200','5003','argentina'),
+('10093','578.67','2012-6-17','3500','5001','india'),
+('10094','34.789','2012-5-23','3300','5004','afghanistan'),
+('10095','780.90','2012-7-14','3400','5002','portugal');
