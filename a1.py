@@ -1,155 +1,117 @@
-# ================================
-# BINARY SUBSET BUILDER
-# ================================
-# Topics:
-# Power Set | Binary Mask as a Subset Selector
-# Bit Probe | Enumerating All Subsets with Two Loops
-# Bit Difference
+# ============================================================
+# Query with Subquery
+# Activity: Science Experiment Explorer
+# ============================================================
 
-items = ["A", "B", "C"]
-n = len(items)
-total_subsets = 2 ** n
+import sqlite3
+import pandas as pd
 
-print("================================")
-print("BINARY SUBSET BUILDER")
-print("================================")
+# ---- PART 1: Build and Explore the Tables ----
 
-print("Items:", items)
-print("Number of items:", n)
-print("Total subsets: 2 ^", n, "=", total_subsets)
+conn = sqlite3.connect(':memory:')
 
+conn.execute(
+    "CREATE TABLE experiment ("
+    "experiment_id INTEGER PRIMARY KEY, "
+    "experiment_name TEXT NOT NULL, "
+    "subject TEXT NOT NULL, "
+    "duration_mins INTEGER NOT NULL)"
+)
 
-# ------------------------------------------------
-# PART 1 - POWER SET
-# ------------------------------------------------
-# A power set contains all possible subsets of a set.
-# For n items, total subsets = 2 ^ n.
+conn.execute(
+    "CREATE TABLE material ("
+    "material_id INTEGER PRIMARY KEY, "
+    "experiment_id INTEGER NOT NULL, "
+    "item TEXT NOT NULL, "
+    "quantity_g INTEGER NOT NULL)"
+)
 
-print("
-PART 1: Power Set")
-print("For", n, "items, we can create", total_subsets, "subsets.")
+conn.executemany("INSERT INTO experiment VALUES (?, ?, ?, ?)", [
+    (1, 'Volcano Reaction', 'Chemistry', 20),
+    (2, 'Plant Growth Test', 'Biology', 15),
+    (3, 'Magnet Strength Test', 'Physics', 45),
+    (4, 'Light Reflection', 'Physics', 30),
+    (5, 'Water Filtration', 'Earth Science', 10),
+])
 
+conn.executemany("INSERT INTO material VALUES (?, ?, ?, ?)", [
+    (1, 1, 'Baking Soda', 100),
+    (2, 1, 'Vinegar', 150),
+    (3, 2, 'Soil', 250),
+    (4, 2, 'Seeds', 20),
+    (5, 3, 'Bar Magnet', 80),
+    (6, 4, 'Mirror', 120),
+    (7, 5, 'Sand', 150),
+    (8, 5, 'Filter Paper', 10),
+])
 
-# ------------------------------------------------
-# PART 2 - BINARY MASK AS A SUBSET SELECTOR
-# ------------------------------------------------
-# Each number from 0 to total_subsets - 1 acts like a binary mask.
-# If a bit is 1, the item is selected.
-# If a bit is 0, the item is not selected.
+conn.commit()
 
-print("
-PART 2: Binary Mask Table")
+print("Experiment table:")
+print(pd.read_sql("SELECT * FROM experiment", conn))
+print()
 
-mask = 0
-
-while mask < total_subsets:
-    bit2 = (mask >> 2) & 1
-    bit1 = (mask >> 1) & 1
-    bit0 = mask & 1
-
-    print("Mask", mask, "-> [C][B][A] =", bit2, bit1, bit0)
-
-    mask = mask + 1
-
-
-# ------------------------------------------------
-# PART 3 - BIT PROBE: CHECKING THE j-th BIT
-# ------------------------------------------------
-# 1 << j creates a probe with only the j-th bit turned ON.
-# mask & probe checks whether that bit is set.
-
-print("
-PART 3: Bit Probe")
-
-sample_mask = 5   # Binary: 101
-
-print("Sample Mask:", sample_mask)
-print("Binary:", bin(sample_mask))
-
-j = 0
-
-while j < n:
-    probe = 1 << j
-
-    if sample_mask & probe:
-        print("Bit", j, "is set, so item", items[j], "is selected.")
-    else:
-        print("Bit", j, "is not set, so item", items[j], "is not selected.")
-
-    j = j + 1
+print("Material table:")
+print(pd.read_sql("SELECT * FROM material", conn))
+print()
 
 
-# ------------------------------------------------
-# PART 4 - ENUMERATING ALL SUBSETS WITH TWO LOOPS
-# ------------------------------------------------
-# Outer loop: goes through every mask.
-# Inner loop: checks every item using a bit probe.
+# ---- PART 2: Alias for Columns ----
 
-print("
-PART 4: All Subsets")
+col_alias = pd.read_sql(
+    "SELECT experiment_name AS activity, subject AS topic, "
+    "duration_mins AS time "
+    "FROM experiment",
+    conn
+)
 
-mask = 0
-
-while mask < total_subsets:
-    subset = []
-
-    j = 0
-    while j < n:
-        probe = 1 << j
-
-        if mask & probe:
-            subset.append(items[j])
-
-        j = j + 1
-
-    print("Mask", mask, "->", subset)
-
-    mask = mask + 1
+print("Column aliases -- activity, topic, time:")
+print(col_alias)
+print()
 
 
-# ------------------------------------------------
-# PART 5 - BIT DIFFERENCE
-# ------------------------------------------------
-# Bit difference tells how many bit positions are different
-# between two numbers.
+# ---- PART 3: Alias for Tables ----
 
-def bit_difference(a, b):
-    difference_count = 0
+tbl_alias = pd.read_sql(
+    "SELECT e.experiment_name AS activity, m.item, "
+    "m.quantity_g AS grams "
+    "FROM experiment AS e "
+    "INNER JOIN material AS m "
+    "ON e.experiment_id = m.experiment_id",
+    conn
+)
 
-    while a > 0 or b > 0:
-        last_bit_a = a & 1
-        last_bit_b = b & 1
-
-        if last_bit_a != last_bit_b:
-            difference_count = difference_count + 1
-
-        a = a >> 1
-        b = b >> 1
-
-    return difference_count
+print("Table aliases -- e for experiment, m for material:")
+print(tbl_alias)
+print()
 
 
-print("
-PART 5: Bit Difference")
-print("Difference between 12 and 15:", bit_difference(12, 15))
-print("12 =", bin(12), "15 =", bin(15))
+# ---- PART 4: Subquery with IN ----
 
-print("Difference between 21 and 24:", bit_difference(21, 24))
-print("21 =", bin(21), "24 =", bin(24))
+large_materials = pd.read_sql(
+    "SELECT experiment_name AS activity, subject AS topic "
+    "FROM experiment "
+    "WHERE experiment_id IN ("
+    "SELECT experiment_id FROM material WHERE quantity_g > 100"
+    ")",
+    conn
+)
 
-print("Difference between 8 and 8:", bit_difference(8, 8))
-print("8 =", bin(8), "8 =", bin(8))
+print("Subquery with IN -- experiments with a material over 100g:")
+print(large_materials)
+print()
 
 
-# FINAL SUMMARY
+# ---- PART 5: Subquery with = ----
 
-print("
-================================")
-print("BINARY SUBSET BUILDER SUMMARY")
-print("================================")
-print("Power Set: All possible subsets of a set.")
-print("Binary Mask: A number that selects items using bits.")
-print("Bit Probe: Uses 1 << j to check a specific bit.")
-print("Two Loops: One loop for masks, one loop for items.")
-print("Bit Difference: Counts different bit positions.")
-print("================================")
+quickest = pd.read_sql(
+    "SELECT experiment_name AS activity, duration_mins AS time "
+    "FROM experiment "
+    "WHERE duration_mins = (SELECT MIN(duration_mins) FROM experiment)",
+    conn
+)
+
+print("Subquery with = -- the quickest experiment:")
+print(quickest)
+
+conn.close()
